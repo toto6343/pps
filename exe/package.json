@@ -1,0 +1,29 @@
+{
+  "name": "jodal-playground",
+  "version": "1.0.0",
+  "description": "조달 놀이터",
+  "author": "조달청",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "kr.go.pps.playground",
+    "productName": "조달놀이터",
+    "files": [
+      "main.js",
+      "index.html",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "JodalPlayground.exe",
+      "icon": "build/icon.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  }
+}
