@@ -1,0 +1,32 @@
+name: Validate and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: exe/package-lock.json
+      - run: npm ci
+        working-directory: exe
+      - run: npm test
+        working-directory: exe
+      - run: npm run build
+        working-directory: exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JodalPlayground-windows
+          path: exe/dist/JodalPlayground.exe
+          if-no-files-found: error

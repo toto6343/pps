@@ -1,0 +1,74 @@
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const htmlDir = path.join(root, "html");
+const managerSource = fs
+  .readFileSync(path.join(__dirname, "progress-manager.js"), "utf8")
+  .trim();
+const launcherSource = fs.readFileSync(
+  path.join(htmlDir, "조달놀이터.html"),
+  "utf8",
+);
+const expectedFiles = [
+  "조달SOS.html",
+  "조달길잡이.html",
+  "조달놀이터.html",
+  "조달배달왕.html",
+  "조달히어로즈.html",
+];
+const actualFiles = fs
+  .readdirSync(htmlDir)
+  .filter((name) => name.endsWith(".html"))
+  .sort();
+assert.deepEqual(actualFiles, [...expectedFiles].sort(), "HTML game filenames changed.");
+
+for (const filename of expectedFiles) {
+  const html = fs.readFileSync(path.join(htmlDir, filename), "utf8");
+  assert.match(html, /<!doctype html>/i, `${filename} needs a doctype.`);
+  assert.match(html, /<html\b[^>]*lang=["']ko["']/i, `${filename} needs Korean language metadata.`);
+  assert.match(html, /<meta\b[^>]*name=["']viewport["']/i, `${filename} needs viewport metadata.`);
+  assert.match(html, /<title\b[^>]*>.+?<\/title>/i, `${filename} needs a title.`);
+  assert.match(html, /data-pps-game=/, `${filename} needs a progress-manager game id.`);
+  assert.match(html, /<!-- PPS_PROGRESS_MANAGER_START -->[\s\S]*<!-- PPS_PROGRESS_MANAGER_END -->/);
+  assert.ok(html.includes(managerSource), `${filename} has stale progress-manager output.`);
+
+  const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scriptTags.length > 0, `${filename} has no inline scripts.`);
+  for (const [index, scriptTag] of scriptTags.entries()) {
+    const attributes = scriptTag[1];
+    const script = scriptTag[2];
+    if (/\bsrc\s*=/i.test(attributes) || !script.trim()) continue;
+    const tempPath = path.join(os.tmpdir(), `pps-html-${process.pid}-${index}.js`);
+    try {
+      fs.writeFileSync(tempPath, script, "utf8");
+      execFileSync(process.execPath, ["--check", tempPath], { stdio: "pipe" });
+    } finally {
+      fs.rmSync(tempPath, { force: true });
+    }
+  }
+}
+
+assert.doesNotMatch(launcherSource, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+assert.match(launcherSource, /frame-src 'self' blob:/);
+const guideSource = fs.readFileSync(path.join(htmlDir, "조달길잡이.html"), "utf8");
+assert.match(guideSource, /navigator\.clipboard\.writeText/);
+const electronMain = fs.readFileSync(path.join(root, "exe", "main.js"), "utf8");
+for (const setting of [
+  /contextIsolation:\s*true/,
+  /nodeIntegration:\s*false/,
+  /sandbox:\s*true/,
+  /webSecurity:\s*true/,
+]) {
+  assert.match(electronMain, setting, `Electron security setting ${setting} is missing.`);
+}
+
+assert.deepEqual(
+  fs.readFileSync(path.join(root, "exe", "index.html")),
+  fs.readFileSync(path.join(htmlDir, "조달놀이터.html")),
+  "Electron launcher must match the canonical playground HTML.",
+);
+console.log(`Validated ${expectedFiles.length} standalone games and Electron launcher.`);
