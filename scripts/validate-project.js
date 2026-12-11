@@ -71,4 +71,12 @@ assert.deepEqual(
   fs.readFileSync(path.join(htmlDir, "조달놀이터.html")),
   "Electron launcher must match the canonical playground HTML.",
 );
+
+const embeddedHeroes = launcherSource.match(/\{id:'g4',[\s\S]*?b64:'([^']+)'/);
+assert.ok(embeddedHeroes, "Playground launcher is missing the embedded Heroes game.");
+assert.deepEqual(
+  Buffer.from(embeddedHeroes[1], "base64"),
+  fs.readFileSync(path.join(htmlDir, "조달히어로즈.html")),
+  "Playground launcher must embed the current Heroes game.",
+);
 console.log(`Validated ${expectedFiles.length} standalone games and Electron launcher.`);

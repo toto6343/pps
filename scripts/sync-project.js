@@ -5,6 +5,8 @@ const root = path.resolve(__dirname, "..");
 const htmlDir = path.join(root, "html");
 const managerPath = path.join(__dirname, "progress-manager.js");
 const managerSource = fs.readFileSync(managerPath, "utf8").trim();
+const heroesPath = path.join(htmlDir, "조달히어로즈.html");
+const heroesBase64 = fs.readFileSync(heroesPath).toString("base64");
 const startMarker = "<!-- PPS_PROGRESS_MANAGER_START -->";
 const endMarker = "<!-- PPS_PROGRESS_MANAGER_END -->";
 const games = [
@@ -40,6 +42,26 @@ for (const [filename, gameId] of games) {
     if (!/<\/body>/i.test(html)) throw new Error(`Missing body end in ${filename}`);
     html = html.replace(/<\/body>/i, `${block}\n</body>`);
   }
+  fs.writeFileSync(filePath, html, "utf8");
+}
+
+for (const [filename, filePath] of [
+  ["조달놀이터.html", path.join(htmlDir, "조달놀이터.html")],
+  ["index.html", path.join(root, "index.html")],
+]) {
+  let html = fs.readFileSync(filePath, "utf8");
+  const gameStart = html.indexOf("{id:'g4',");
+  const base64Start = html.indexOf("b64:'", gameStart);
+  const base64End = html.indexOf("'", base64Start + "b64:'".length);
+
+  if (gameStart === -1 || base64Start === -1 || base64End === -1) {
+    throw new Error(`Missing embedded Heroes game in ${filename}`);
+  }
+
+  html =
+    html.slice(0, base64Start + "b64:'".length) +
+    heroesBase64 +
+    html.slice(base64End);
   fs.writeFileSync(filePath, html, "utf8");
 }
 
