@@ -127,7 +127,22 @@ assert.ok(
   ),
 );
 assert.match(heroesSource, /D\(\{label:"장비 및 도감",variant:"secondary",onClick:\(\)=>openCollection\(\)\}\)/);
-assert.match(heroesSource, /V=4/);
+assert.match(heroesSource, /V=5/);
+assert.ok(
+  heroesSource.includes(
+    "battleScales:[1,1.1,1.2,1.15,1.35,1.5,1.25]",
+  ),
+);
+assert.ok(
+  heroesSource.includes(
+    "battleScales:[1.35,1.45,1.55,1.35,1.7,1.85,1.45]",
+  ),
+);
+assert.ok(
+  heroesSource.includes(
+    "battleScales:[1.65,1.75,1.85,1.65,2.05,2.25,1.9]",
+  ),
+);
 assert.ok(
   heroesSource.includes(
     "inventory:JSON.parse(JSON.stringify(A))",
