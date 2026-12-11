@@ -79,4 +79,24 @@ assert.deepEqual(
   fs.readFileSync(path.join(htmlDir, "조달히어로즈.html")),
   "Playground launcher must embed the current Heroes game.",
 );
+const heroesSource = fs.readFileSync(
+  path.join(htmlDir, "조달히어로즈.html"),
+  "utf8",
+);
+for (const bossId of [
+  "tender_phantom",
+  "system_tyrant",
+  "quality_corruption_dragon",
+  "procurement_sovereign",
+]) {
+  assert.match(heroesSource, new RegExp(`id:"${bossId}"`), `${bossId} boss is missing.`);
+}
+assert.match(heroesSource, /function isStageUnlocked/);
+assert.match(heroesSource, /clearedStages:\[\],unlockedStages:\[oe\[0\]\.id\]/);
+assert.ok(
+  heroesSource.includes(
+    "unlockedStages:[...new Set([...n.unlockedStages??[],...i?[i]:[]])]",
+  ),
+);
+assert.match(heroesSource, /D\(\{label:"장비 및 도감",variant:"secondary",onClick:\(\)=>openCollection\(\)\}\)/);
 console.log(`Validated ${expectedFiles.length} standalone games and Electron launcher.`);
