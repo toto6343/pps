@@ -119,6 +119,41 @@ assert.ok(
     'enemyPool:["counterfeit_sentinel","test_evasion_slime","inspection_breaker"]',
   ),
 );
+const stageEnemyPools = [...heroesSource.matchAll(/enemyPool:\[([^\]]+)\]/g)].map(
+  ([, value]) => value.match(/"[^"]+"/g)?.map((id) => id.slice(1, -1)) ?? [],
+);
+assert.equal(stageEnemyPools.length, 3);
+assert.equal(
+  stageEnemyPools.flat().length,
+  new Set(stageEnemyPools.flat()).size,
+  "Heroes stage enemy pools must not overlap.",
+);
+const enemyIds = [
+  "budget_eater",
+  "deadline_monster",
+  "defect_golem",
+  "contract_loophole_imp",
+  "quote_mimic",
+  "approval_bottleneck",
+  "bid_delay_wraith",
+  "e_document_bug",
+  "data_mismatch_specter",
+  "counterfeit_sentinel",
+  "test_evasion_slime",
+  "inspection_breaker",
+  "unfair_contract_beast",
+  "budget_blackhole",
+  "tender_phantom",
+  "system_tyrant",
+  "quality_corruption_dragon",
+  "procurement_sovereign",
+];
+for (const enemyId of enemyIds) {
+  assert.ok(
+    heroesSource.includes(`image:enemyImages.${enemyId}`),
+    `${enemyId} needs a unique image.`,
+  );
+}
 assert.match(heroesSource, /function isStageUnlocked/);
 assert.equal(
   [...heroesSource.matchAll(/function isStageUnlocked\(e\)/g)].length,
@@ -140,7 +175,15 @@ assert.ok(
     "function openCollection(){if(!hasUnlockedCollection())return;",
   ),
 );
-assert.match(heroesSource, /V=7/);
+assert.equal(
+  [...heroesSource.matchAll(/function openCollection\(/g)].length,
+  1,
+  "Heroes collection screen must be declared once.",
+);
+assert.ok(
+  heroesSource.includes("획득 스킬 ${e.inventory.ownedSkills.length} / ${we.length}"),
+);
+assert.match(heroesSource, /V=8/);
 assert.ok(
   heroesSource.includes(
     "battleScales:[1,1.1,1.2,1.15,1.35,1.5,1.25]",

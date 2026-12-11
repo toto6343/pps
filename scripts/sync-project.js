@@ -25,6 +25,11 @@ function replaceOnce(source, from, to, label) {
   return source.replace(from, to);
 }
 
+function createEnemyImage(label, icon, background, accent) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"><defs><radialGradient id="g"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${background}"/></radialGradient></defs><rect width="220" height="220" rx="42" fill="url(#g)"/><circle cx="110" cy="92" r="58" fill="#fff" fill-opacity=".22"/><text x="110" y="112" text-anchor="middle" font-size="74" font-family="sans-serif">${icon}</text><text x="110" y="186" text-anchor="middle" font-size="21" font-weight="700" fill="#fff" font-family="sans-serif">${label}</text></svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
 function synchronizeHeroesProgression(html) {
   const stageUnlockDeclaration =
     "function isStageUnlocked(e){const t=me();return e.id===oe[0].id||t.unlockedStages?.includes(e.id)||t.clearedStages?.includes(e.id)}";
@@ -35,6 +40,62 @@ function synchronizeHeroesProgression(html) {
       duplicateStageUnlock,
       `${stageUnlockDeclaration}function hasUnlockedCollection(){const e=me();return(e.clearedStages?.length??0)>0}`,
     );
+  }
+  const enemyImageDefinitions = {
+    budget_eater: ["예산 먹보", "👾", "#1f6feb", "#0d2f68"],
+    deadline_monster: ["납기 지연 괴물", "🐌", "#f08c00", "#713a00"],
+    defect_golem: ["품질 불량 골렘", "🗿", "#607d8b", "#263238"],
+    contract_loophole_imp: ["계약 허점 임프", "📄", "#805ad5", "#312e81"],
+    quote_mimic: ["견적 미믹", "💰", "#d97706", "#78350f"],
+    approval_bottleneck: ["승인 병목 게이트", "🚧", "#dc2626", "#7f1d1d"],
+    bid_delay_wraith: ["입찰 지연 망령", "⌛", "#7c3aed", "#312e81"],
+    e_document_bug: ["전자문서 버그", "🪲", "#0891b2", "#164e63"],
+    data_mismatch_specter: ["데이터 불일치 유령", "📊", "#2563eb", "#1e3a8a"],
+    counterfeit_sentinel: ["위조품 감시자", "🛡️", "#0f766e", "#134e4a"],
+    test_evasion_slime: ["시험 회피 슬라임", "🧪", "#16a34a", "#14532d"],
+    inspection_breaker: ["검수 파괴자", "🔨", "#b91c1c", "#450a0a"],
+    unfair_contract_beast: ["불공정 계약 괴수", "🦖", "#dc2626", "#450a0a"],
+    budget_blackhole: ["예산 블랙홀", "🕳️", "#111827", "#020617"],
+    tender_phantom: ["입찰 유령", "👻", "#7c3aed", "#2e1065"],
+    system_tyrant: ["시스템 폭군", "🖥️", "#2563eb", "#172554"],
+    quality_corruption_dragon: ["품질 타락 용", "🐉", "#16a34a", "#14532d"],
+    procurement_sovereign: ["조달 절대왕", "👑", "#d97706", "#451a03"],
+  };
+  const enemyImageEntries = Object.entries(enemyImageDefinitions)
+    .map(([id, [label, icon, background, accent]]) =>
+      `${id}:${JSON.stringify(createEnemyImage(label, icon, background, accent))}`,
+    )
+    .join(",");
+  if (html.includes(",const enemyImages=")) {
+    html = html.replace(",const enemyImages=", ",enemyImages=");
+  }
+  if (!html.includes(",enemyImages=")) {
+    html = html.replace("lt=[", `,enemyImages={${enemyImageEntries}};lt=[`);
+  }
+  for (const [id, variable] of [
+    ["budget_eater", "budget_eater"],
+    ["deadline_monster", "deadline_monster"],
+    ["defect_golem", "defect_golem"],
+    ["contract_loophole_imp", "contract_loophole_imp"],
+    ["quote_mimic", "quote_mimic"],
+    ["approval_bottleneck", "approval_bottleneck"],
+    ["bid_delay_wraith", "bid_delay_wraith"],
+    ["e_document_bug", "e_document_bug"],
+    ["data_mismatch_specter", "data_mismatch_specter"],
+    ["counterfeit_sentinel", "counterfeit_sentinel"],
+    ["test_evasion_slime", "test_evasion_slime"],
+    ["inspection_breaker", "inspection_breaker"],
+    ["unfair_contract_beast", "unfair_contract_beast"],
+    ["budget_blackhole", "budget_blackhole"],
+    ["tender_phantom", "tender_phantom"],
+    ["system_tyrant", "system_tyrant"],
+    ["quality_corruption_dragon", "quality_corruption_dragon"],
+    ["procurement_sovereign", "procurement_sovereign"],
+  ]) {
+    const pattern = new RegExp(`(id:"${id}",[\\s\\S]*?image:)(${["it","st","ct","ot","rt"].join("|")})`);
+    if (html.includes(`image:enemyImages.${variable}`)) continue;
+    if (!html.includes(`id:"${id}"`)) throw new Error(`Missing enemy ${id}`);
+    html = html.replace(pattern, `$1enemyImages.${variable}`);
   }
   const enemyData =
     'lt=[{id:"budget_eater",name:"예산 먹보",icon:"👾",image:it,desc:"나라 살림의 예산을 야금야금 먹어치우는 먹보 괴물이다.",stats:{maxHp:45,atk:8,def:3,maxAp:1,crit:0,speed:8},pattern:[{kind:"attack",weight:50},{kind:"drainAp",weight:30},{kind:"defend",weight:20}],strategyHint:"큰 입으로 뭔가를 삼키려는 눈치다. 빼앗기기 전에 아껴 쓰는 게 좋을지도?"},{id:"deadline_monster",name:"납기 지연 괴물",icon:"🐌",image:st,desc:"약속한 납기일을 번번이 어기는 느림보 괴물이다.",stats:{maxHp:55,atk:6,def:2,maxAp:1,crit:0,speed:4},pattern:[{kind:"attack",weight:70},{kind:"heavyAttack",weight:30}],atkGrowthPerTurn:2,strategyHint:"시계를 짊어진 달팽이다. 느긋해 보이지만 시간을 끌면 곤란해질지도?"},{id:"defect_golem",name:"품질 불량 골렘",icon:"🗿",image:ct,desc:"기준에 못 미치는 불량 자재로 만들어진 골렘이다.",stats:{maxHp:60,atk:7,def:8,maxAp:1,crit:0,speed:5},pattern:[{kind:"attack",weight:60},{kind:"defend",weight:40}],strategyHint:"온몸에 금이 간 단단한 돌덩이다. 약한 곳이 어딘가 있지 않을까?"},{id:"contract_loophole_imp",name:"계약 허점 임프",icon:"📄",image:it,desc:"계약서의 빈틈을 노려 조건을 비틀어 놓는 임프다.",stats:{maxHp:50,atk:9,def:4,maxAp:1,crit:2,speed:9},pattern:[{kind:"attack",weight:45},{kind:"heavyAttack",weight:25},{kind:"defend",weight:30}],strategyHint:"작은 글씨와 빈틈을 잘 살펴야 한다."},{id:"quote_mimic",name:"견적 미믹",icon:"💰",image:st,desc:"그럴듯한 가격표로 예산을 속이는 상자 괴물이다.",stats:{maxHp:58,atk:8,def:5,maxAp:1,crit:3,speed:7},pattern:[{kind:"attack",weight:40},{kind:"drainAp",weight:35},{kind:"defend",weight:25}],strategyHint:"표면의 가격만 믿지 말고 비교 견적을 확인하자."},{id:"approval_bottleneck",name:"승인 병목 게이트",icon:"🚧",image:ct,desc:"필요한 승인을 계속 막아 업무 흐름을 늦추는 게이트다.",stats:{maxHp:64,atk:7,def:7,maxAp:1,crit:1,speed:5},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:25},{kind:"defend",weight:40}],strategyHint:"병목을 해소하려면 절차와 책임자를 차례대로 확인해야 한다."},{id:"bid_delay_wraith",name:"입찰 지연 망령",icon:"⌛",image:it,desc:"입찰 마감 직전 서류를 가로막는 망령이다.",stats:{maxHp:68,atk:10,def:5,maxAp:1,crit:3,speed:8},pattern:[{kind:"attack",weight:40},{kind:"heavyAttack",weight:30},{kind:"drainAp",weight:30}],strategyHint:"마감 시간을 지키기 위해 서류를 미리 점검하자."},{id:"e_document_bug",name:"전자문서 버그",icon:"🪲",image:st,desc:"전자 입찰 문서의 데이터를 뒤섞는 프로그램 벌레다.",stats:{maxHp:72,atk:9,def:6,maxAp:1,crit:4,speed:10},pattern:[{kind:"attack",weight:35},{kind:"drainAp",weight:35},{kind:"defend",weight:30}],strategyHint:"문서의 형식과 데이터가 일치하는지 반복 확인해야 한다."},{id:"data_mismatch_specter",name:"데이터 불일치 유령",icon:"📊",image:ct,desc:"입찰 정보와 실제 데이터가 어긋나도록 만드는 유령이다.",stats:{maxHp:76,atk:11,def:7,maxAp:1,crit:3,speed:7},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:30},{kind:"defend",weight:35}],strategyHint:"서로 다른 정보원을 대조하면 약점을 찾을 수 있다."},{id:"counterfeit_sentinel",name:"위조품 감시자",icon:"🛡️",image:it,desc:"정품과 위조품을 뒤섞어 검수선을 혼란시키는 감시자다.",stats:{maxHp:82,atk:12,def:8,maxAp:1,crit:4,speed:8},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:30},{kind:"defend",weight:35}],strategyHint:"규격과 인증 표시를 하나씩 대조해 보자."},{id:"test_evasion_slime",name:"시험 회피 슬라임",icon:"🧪",image:st,desc:"품질 시험의 기준을 피해 도망치는 점액 생물이다.",stats:{maxHp:88,atk:11,def:9,maxAp:1,crit:5,speed:9},pattern:[{kind:"attack",weight:30},{kind:"drainAp",weight:35},{kind:"defend",weight:35}],strategyHint:"시험 기록과 결과를 남겨 흔적을 놓치지 말자."},{id:"inspection_breaker",name:"검수 파괴자",icon:"🔨",image:ct,desc:"검수 절차와 품질 기준을 부수려는 강력한 파괴자다.",stats:{maxHp:94,atk:13,def:10,maxAp:1,crit:4,speed:7},pattern:[{kind:"attack",weight:30},{kind:"heavyAttack",weight:40},{kind:"defend",weight:30}],strategyHint:"강한 공격에 대비해 방어와 회복을 균형 있게 사용하자."}];function ae(e){return[...lt,...dt].find(t=>t.id===e)}';
@@ -97,7 +158,7 @@ function synchronizeHeroesProgression(html) {
     "Heroes stage 3 difficulty",
   );
 
-  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=5;", 'Ge="pps_roguelike_meta",V=7;', "Heroes metadata version");
+  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=7;", 'Ge="pps_roguelike_meta",V=8;', "Heroes metadata version");
   html = replaceOnce(
     html,
     "function me(){const e=je(be(Ge));return!e||e.version!==V?{version:V,totalRuns:0,clearedRuns:0,clearedStages:[],unlockedStages:[oe[0].id]}:e}",
@@ -152,12 +213,20 @@ function synchronizeHeroesProgression(html) {
     'D({label:hasUnlockedCollection()?"장비 및 도감":"장비 및 도감 (스테이지 클리어 후)",variant:"secondary",disabled:!hasUnlockedCollection(),onClick:()=>openCollection()})',
     "Heroes collection menu",
   );
-  html = replaceOnce(
-    html,
-    "function nn(){",
-    'function openCollection(){if(!hasUnlockedCollection())return;const e=me(),t=document.createElement("div");t.className="collection";const n=document.createElement("p");n.className="collection__summary",n.textContent=`클리어한 스테이지 ${e.clearedStages.length} / ${oe.length} · 획득 장비 ${e.inventory.ownedEquipment.length} / ${de.length}`,t.appendChild(n);const a=document.createElement("div");a.className="collection__list";for(const s of de){const i=e.inventory.ownedEquipment.includes(s.id),c=document.createElement("article");c.className=`card collection__item${i?"":" collection__item--locked"}`;c.innerHTML=`<strong>${i?s.icon+" "+s.name:"🔒 미획득 장비"}</strong><p>${i?s.desc:"스테이지를 클리어하면 새 장비를 획득할 수 있습니다."}</p>`;a.appendChild(c)}t.appendChild(a),L({title:"장비 및 도감",content:t,className:"modal--collection"})}function nn(){',
-    "Heroes collection screen",
-  );
+  const collectionStart = html.indexOf("function openCollection(){");
+  const collectionEnd = html.indexOf("function nn(){", collectionStart);
+  if (collectionStart === -1 || collectionEnd === -1) {
+    throw new Error("Missing Heroes collection screen");
+  }
+  const collectionFunction =
+    'function openCollection(){if(!hasUnlockedCollection())return;const e=me(),t=document.createElement("div");t.className="collection";const n=document.createElement("p");n.className="collection__summary",n.textContent=`클리어한 스테이지 ${e.clearedStages.length} / ${oe.length} · 획득 장비 ${e.inventory.ownedEquipment.length} / ${de.length} · 획득 스킬 ${e.inventory.ownedSkills.length} / ${we.length}`,t.appendChild(n);const a=document.createElement("section");a.className="collection__section";const s=document.createElement("h2");s.textContent="장비",a.appendChild(s);const i=document.createElement("div");i.className="collection__list";for(const c of de){const r=e.inventory.ownedEquipment.includes(c.id),l=document.createElement("article");l.className=`card collection__item${r?"":" collection__item--locked"}`,l.innerHTML=`<strong>${r?c.icon+" "+c.name:"🔒 미획득 장비"}</strong><p>${r?c.desc:"스테이지를 클리어하면 새 장비를 획득할 수 있습니다."}</p>`,i.appendChild(l)}a.appendChild(i),t.appendChild(a);const c=document.createElement("section");c.className="collection__section";const r=document.createElement("h2");r.textContent="스킬",c.appendChild(r);const l=document.createElement("div");l.className="collection__list";for(const o of we){const u=e.inventory.ownedSkills.includes(o.id),d=document.createElement("article");d.className=`card collection__item${u?"":" collection__item--locked"}`,d.innerHTML=`<strong>${u?o.icon+" "+o.name:"🔒 미획득 스킬"}</strong><p>${u?o.desc:"전투 보상으로 획득할 수 있습니다."}</p><small>AP ${o.apCost} · ${o.category}</small>`,l.appendChild(d)}c.appendChild(l),t.appendChild(c),L({title:"장비 및 도감",content:t,className:"modal--collection"})}';
+  html = `${html.slice(0, collectionStart)}${collectionFunction}${html.slice(collectionEnd)}`;
+  if (!html.includes(".collection__section")) {
+    html = html.replace(
+      "</head>",
+      '<style>.collection__summary{font-size:.85rem;color:#566784;text-align:center}.collection__section{display:flex;flex-direction:column;gap:8px}.collection__section h2{font-size:1rem;color:#1f6feb}.collection__list{display:flex;flex-direction:column;gap:8px}.collection__item{display:flex;flex-direction:column;gap:4px;font-size:.85rem}.collection__item p{color:#566784;line-height:1.45}.collection__item small{color:#1f6feb}.collection__item--locked{opacity:.55}</style></head>',
+    );
+  }
   html = replaceOnce(
     html,
     'const o=document.createElement("div");return o.className="screen__actions",o.append(D({label:"다시 시작",onClick:()=>v.show("mission")}),D({label:"메인으로"',
