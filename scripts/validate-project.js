@@ -126,8 +126,16 @@ assert.ok(
     "unlockedStages:[...new Set([...n.unlockedStages??[],...i?[i]:[]])]",
   ),
 );
-assert.match(heroesSource, /D\(\{label:"장비 및 도감",variant:"secondary",onClick:\(\)=>openCollection\(\)\}\)/);
-assert.match(heroesSource, /V=5/);
+assert.match(
+  heroesSource,
+  /label:hasUnlockedCollection\(\)\?"장비 및 도감":"장비 및 도감 \(스테이지 클리어 후\)",variant:"secondary",disabled:!hasUnlockedCollection\(\),onClick:\(\)=>openCollection\(\)/,
+);
+assert.ok(
+  heroesSource.includes(
+    "function openCollection(){if(!hasUnlockedCollection())return;",
+  ),
+);
+assert.match(heroesSource, /V=7/);
 assert.ok(
   heroesSource.includes(
     "battleScales:[1,1.1,1.2,1.15,1.35,1.5,1.25]",

@@ -87,7 +87,7 @@ function synchronizeHeroesProgression(html) {
     "Heroes stage 3 difficulty",
   );
 
-  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=4;", 'Ge="pps_roguelike_meta",V=5;', "Heroes metadata version");
+  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=5;", 'Ge="pps_roguelike_meta",V=7;', "Heroes metadata version");
   html = replaceOnce(
     html,
     "function me(){const e=je(be(Ge));return!e||e.version!==V?{version:V,totalRuns:0,clearedRuns:0,clearedStages:[],unlockedStages:[oe[0].id]}:e}",
@@ -97,7 +97,7 @@ function synchronizeHeroesProgression(html) {
   html = replaceOnce(
     html,
     "function le(e){return oe.find(t=>t.id===e)}",
-    'function le(e){return oe.find(t=>t.id===e)}function isStageUnlocked(e){const t=me();return e.id===oe[0].id||t.unlockedStages?.includes(e.id)||t.clearedStages?.includes(e.id)}',
+    'function le(e){return oe.find(t=>t.id===e)}function isStageUnlocked(e){const t=me();return e.id===oe[0].id||t.unlockedStages?.includes(e.id)||t.clearedStages?.includes(e.id)}function hasUnlockedCollection(){const e=me();return(e.clearedStages?.length??0)>0}',
     "Heroes stage unlock helper",
   );
   html = replaceOnce(
@@ -138,9 +138,15 @@ function synchronizeHeroesProgression(html) {
   );
   html = replaceOnce(
     html,
-    'D({label:"장비 및 도감 (준비 중)",variant:"secondary",disabled:!0,onClick:()=>{}})',
     'D({label:"장비 및 도감",variant:"secondary",onClick:()=>openCollection()})',
+    'D({label:hasUnlockedCollection()?"장비 및 도감":"장비 및 도감 (스테이지 클리어 후)",variant:"secondary",disabled:!hasUnlockedCollection(),onClick:()=>openCollection()})',
     "Heroes collection menu",
+  );
+  html = replaceOnce(
+    html,
+    "function nn(){",
+    'function openCollection(){if(!hasUnlockedCollection())return;const e=me(),t=document.createElement("div");t.className="collection";const n=document.createElement("p");n.className="collection__summary",n.textContent=`클리어한 스테이지 ${e.clearedStages.length} / ${oe.length} · 획득 장비 ${e.inventory.ownedEquipment.length} / ${de.length}`,t.appendChild(n);const a=document.createElement("div");a.className="collection__list";for(const s of de){const i=e.inventory.ownedEquipment.includes(s.id),c=document.createElement("article");c.className=`card collection__item${i?"":" collection__item--locked"}`;c.innerHTML=`<strong>${i?s.icon+" "+s.name:"🔒 미획득 장비"}</strong><p>${i?s.desc:"스테이지를 클리어하면 새 장비를 획득할 수 있습니다."}</p>`;a.appendChild(c)}t.appendChild(a),L({title:"장비 및 도감",content:t,className:"modal--collection"})}function nn(){',
+    "Heroes collection screen",
   );
   html = replaceOnce(
     html,
