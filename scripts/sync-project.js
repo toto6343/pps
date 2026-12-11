@@ -68,11 +68,11 @@ function synchronizeHeroesProgression(html) {
     "Heroes stage 1 enemy pool",
   );
 
-  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=2;", 'Ge="pps_roguelike_meta",V=3;', "Heroes metadata version");
+  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=3;", 'Ge="pps_roguelike_meta",V=4;', "Heroes metadata version");
   html = replaceOnce(
     html,
-    "function me(){const e=je(be(Ge));return!e||e.version!==V?{version:V,totalRuns:0,clearedRuns:0}:e}",
     "function me(){const e=je(be(Ge));return!e||e.version!==V?{version:V,totalRuns:0,clearedRuns:0,clearedStages:[],unlockedStages:[oe[0].id]}:e}",
+    "function me(){const e=je(be(Ge));return!e||e.version!==V?{version:V,totalRuns:0,clearedRuns:0,clearedStages:[],unlockedStages:[oe[0].id],inventory:ye()}: {...e,clearedStages:e.clearedStages??[],unlockedStages:e.unlockedStages??[oe[0].id],inventory:e.inventory??ye()}}",
     "Heroes metadata defaults",
   );
   html = replaceOnce(
@@ -83,9 +83,21 @@ function synchronizeHeroesProgression(html) {
   );
   html = replaceOnce(
     html,
-    "const n=me();return ze({...n,clearedRuns:n.clearedRuns+1}),Re(),\"runClear\"",
-    'const n=me(),a=le(d.stageId),s=oe.findIndex(i=>i.id===d.stageId),i=s>=0&&s+1<oe.length?oe[s+1].id:null;return ze({...n,clearedRuns:n.clearedRuns+1,clearedStages:[...new Set([...n.clearedStages??[],d.stageId])],unlockedStages:[...new Set([...n.unlockedStages??[],...i?[i]:[]])]}),Re(),"runClear"',
+    "const n=me(),a=le(d.stageId),s=oe.findIndex(i=>i.id===d.stageId),i=s>=0&&s+1<oe.length?oe[s+1].id:null;return ze({...n,clearedRuns:n.clearedRuns+1,clearedStages:[...new Set([...n.clearedStages??[],d.stageId])],unlockedStages:[...new Set([...n.unlockedStages??[],...i?[i]:[]])]}),Re(),\"runClear\"",
+    'const n=me(),s=oe.findIndex(i=>i.id===d.stageId),i=s>=0&&s+1<oe.length?oe[s+1].id:null;return ze({...n,clearedRuns:n.clearedRuns+1,clearedStages:[...new Set([...n.clearedStages??[],d.stageId])],unlockedStages:[...new Set([...n.unlockedStages??[],...i?[i]:[]])],inventory:JSON.parse(JSON.stringify(A))}),Re(),"runClear"',
     "Heroes stage unlock on victory",
+  );
+  html = replaceOnce(
+    html,
+    "const s=he(t)??X;Ee(ye());const i=ee(s,A)",
+    "const s=he(t)??X,r=me();Ee(e===oe[0].id?ye():r.inventory??ye());const i=ee(s,A)",
+    "Heroes stage inventory carry",
+  );
+  html = replaceOnce(
+    html,
+    "d={stageId:e,characterId:s.id,battleIndex:0,currentHp:i.maxHp,enemyIds:c,defeatedEnemies:[],rewardsTaken:[],status:\"active\"},W=null;const r=me();return ze",
+    "d={stageId:e,characterId:s.id,battleIndex:0,currentHp:i.maxHp,enemyIds:c,defeatedEnemies:[],rewardsTaken:[],status:\"active\"},W=null;return ze",
+    "Heroes stage metadata reuse",
   );
   html = replaceOnce(
     html,
@@ -110,6 +122,12 @@ function synchronizeHeroesProgression(html) {
     'D({label:"장비 및 도감 (준비 중)",variant:"secondary",disabled:!0,onClick:()=>{}})',
     'D({label:"장비 및 도감",variant:"secondary",onClick:()=>openCollection()})',
     "Heroes collection menu",
+  );
+  html = replaceOnce(
+    html,
+    'const o=document.createElement("div");return o.className="screen__actions",o.append(D({label:"다시 시작",onClick:()=>v.show("mission")}),D({label:"메인으로"',
+    'const o=document.createElement("div"),u=a&&n?oe[oe.findIndex(e=>e.id===n.id)+1]:null;return o.className="screen__actions",o.append(D({label:u?"다음 스테이지로":"다시 시작",onClick:()=>v.show("mission")}),D({label:"메인으로"',
+    "Heroes next stage result action",
   );
   return html;
 }

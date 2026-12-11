@@ -127,4 +127,19 @@ assert.ok(
   ),
 );
 assert.match(heroesSource, /D\(\{label:"장비 및 도감",variant:"secondary",onClick:\(\)=>openCollection\(\)\}\)/);
+assert.match(heroesSource, /V=4/);
+assert.ok(
+  heroesSource.includes(
+    "inventory:JSON.parse(JSON.stringify(A))",
+  ),
+);
+assert.ok(
+  heroesSource.includes(
+    "Ee(e===oe[0].id?ye():r.inventory??ye())",
+  ),
+);
+assert.match(
+  heroesSource,
+  /label:u\?"다음 스테이지로":"다시 시작"/,
+);
 console.log(`Validated ${expectedFiles.length} standalone games and Electron launcher.`);
