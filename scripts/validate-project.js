@@ -120,6 +120,11 @@ assert.ok(
   ),
 );
 assert.match(heroesSource, /function isStageUnlocked/);
+assert.equal(
+  [...heroesSource.matchAll(/function isStageUnlocked\(e\)/g)].length,
+  1,
+  "Heroes stage unlock helper must be declared once.",
+);
 assert.match(heroesSource, /clearedStages:\[\],unlockedStages:\[oe\[0\]\.id\]/);
 assert.ok(
   heroesSource.includes(
