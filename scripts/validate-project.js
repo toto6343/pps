@@ -91,6 +91,34 @@ for (const bossId of [
 ]) {
   assert.match(heroesSource, new RegExp(`id:"${bossId}"`), `${bossId} boss is missing.`);
 }
+for (const enemyId of [
+  "contract_loophole_imp",
+  "quote_mimic",
+  "approval_bottleneck",
+  "bid_delay_wraith",
+  "e_document_bug",
+  "data_mismatch_specter",
+  "counterfeit_sentinel",
+  "test_evasion_slime",
+  "inspection_breaker",
+]) {
+  assert.match(heroesSource, new RegExp(`id:"${enemyId}"`), `${enemyId} enemy is missing.`);
+}
+assert.ok(
+  heroesSource.includes(
+    'enemyPool:["contract_loophole_imp","quote_mimic","approval_bottleneck"]',
+  ),
+);
+assert.ok(
+  heroesSource.includes(
+    'enemyPool:["bid_delay_wraith","e_document_bug","data_mismatch_specter"]',
+  ),
+);
+assert.ok(
+  heroesSource.includes(
+    'enemyPool:["counterfeit_sentinel","test_evasion_slime","inspection_breaker"]',
+  ),
+);
 assert.match(heroesSource, /function isStageUnlocked/);
 assert.match(heroesSource, /clearedStages:\[\],unlockedStages:\[oe\[0\]\.id\]/);
 assert.ok(

@@ -26,6 +26,8 @@ function replaceOnce(source, from, to, label) {
 }
 
 function synchronizeHeroesProgression(html) {
+  const enemyData =
+    'lt=[{id:"budget_eater",name:"예산 먹보",icon:"👾",image:it,desc:"나라 살림의 예산을 야금야금 먹어치우는 먹보 괴물이다.",stats:{maxHp:45,atk:8,def:3,maxAp:1,crit:0,speed:8},pattern:[{kind:"attack",weight:50},{kind:"drainAp",weight:30},{kind:"defend",weight:20}],strategyHint:"큰 입으로 뭔가를 삼키려는 눈치다. 빼앗기기 전에 아껴 쓰는 게 좋을지도?"},{id:"deadline_monster",name:"납기 지연 괴물",icon:"🐌",image:st,desc:"약속한 납기일을 번번이 어기는 느림보 괴물이다.",stats:{maxHp:55,atk:6,def:2,maxAp:1,crit:0,speed:4},pattern:[{kind:"attack",weight:70},{kind:"heavyAttack",weight:30}],atkGrowthPerTurn:2,strategyHint:"시계를 짊어진 달팽이다. 느긋해 보이지만 시간을 끌면 곤란해질지도?"},{id:"defect_golem",name:"품질 불량 골렘",icon:"🗿",image:ct,desc:"기준에 못 미치는 불량 자재로 만들어진 골렘이다.",stats:{maxHp:60,atk:7,def:8,maxAp:1,crit:0,speed:5},pattern:[{kind:"attack",weight:60},{kind:"defend",weight:40}],strategyHint:"온몸에 금이 간 단단한 돌덩이다. 약한 곳이 어딘가 있지 않을까?"},{id:"contract_loophole_imp",name:"계약 허점 임프",icon:"📄",image:it,desc:"계약서의 빈틈을 노려 조건을 비틀어 놓는 임프다.",stats:{maxHp:50,atk:9,def:4,maxAp:1,crit:2,speed:9},pattern:[{kind:"attack",weight:45},{kind:"heavyAttack",weight:25},{kind:"defend",weight:30}],strategyHint:"작은 글씨와 빈틈을 잘 살펴야 한다."},{id:"quote_mimic",name:"견적 미믹",icon:"💰",image:st,desc:"그럴듯한 가격표로 예산을 속이는 상자 괴물이다.",stats:{maxHp:58,atk:8,def:5,maxAp:1,crit:3,speed:7},pattern:[{kind:"attack",weight:40},{kind:"drainAp",weight:35},{kind:"defend",weight:25}],strategyHint:"표면의 가격만 믿지 말고 비교 견적을 확인하자."},{id:"approval_bottleneck",name:"승인 병목 게이트",icon:"🚧",image:ct,desc:"필요한 승인을 계속 막아 업무 흐름을 늦추는 게이트다.",stats:{maxHp:64,atk:7,def:7,maxAp:1,crit:1,speed:5},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:25},{kind:"defend",weight:40}],strategyHint:"병목을 해소하려면 절차와 책임자를 차례대로 확인해야 한다."},{id:"bid_delay_wraith",name:"입찰 지연 망령",icon:"⌛",image:it,desc:"입찰 마감 직전 서류를 가로막는 망령이다.",stats:{maxHp:68,atk:10,def:5,maxAp:1,crit:3,speed:8},pattern:[{kind:"attack",weight:40},{kind:"heavyAttack",weight:30},{kind:"drainAp",weight:30}],strategyHint:"마감 시간을 지키기 위해 서류를 미리 점검하자."},{id:"e_document_bug",name:"전자문서 버그",icon:"🪲",image:st,desc:"전자 입찰 문서의 데이터를 뒤섞는 프로그램 벌레다.",stats:{maxHp:72,atk:9,def:6,maxAp:1,crit:4,speed:10},pattern:[{kind:"attack",weight:35},{kind:"drainAp",weight:35},{kind:"defend",weight:30}],strategyHint:"문서의 형식과 데이터가 일치하는지 반복 확인해야 한다."},{id:"data_mismatch_specter",name:"데이터 불일치 유령",icon:"📊",image:ct,desc:"입찰 정보와 실제 데이터가 어긋나도록 만드는 유령이다.",stats:{maxHp:76,atk:11,def:7,maxAp:1,crit:3,speed:7},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:30},{kind:"defend",weight:35}],strategyHint:"서로 다른 정보원을 대조하면 약점을 찾을 수 있다."},{id:"counterfeit_sentinel",name:"위조품 감시자",icon:"🛡️",image:it,desc:"정품과 위조품을 뒤섞어 검수선을 혼란시키는 감시자다.",stats:{maxHp:82,atk:12,def:8,maxAp:1,crit:4,speed:8},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:30},{kind:"defend",weight:35}],strategyHint:"규격과 인증 표시를 하나씩 대조해 보자."},{id:"test_evasion_slime",name:"시험 회피 슬라임",icon:"🧪",image:st,desc:"품질 시험의 기준을 피해 도망치는 점액 생물이다.",stats:{maxHp:88,atk:11,def:9,maxAp:1,crit:5,speed:9},pattern:[{kind:"attack",weight:30},{kind:"drainAp",weight:35},{kind:"defend",weight:35}],strategyHint:"시험 기록과 결과를 남겨 흔적을 놓치지 말자."},{id:"inspection_breaker",name:"검수 파괴자",icon:"🔨",image:ct,desc:"검수 절차와 품질 기준을 부수려는 강력한 파괴자다.",stats:{maxHp:94,atk:13,def:10,maxAp:1,crit:4,speed:7},pattern:[{kind:"attack",weight:30},{kind:"heavyAttack",weight:40},{kind:"defend",weight:30}],strategyHint:"강한 공격에 대비해 방어와 회복을 균형 있게 사용하자."}];function ae(e){return[...lt,...dt].find(t=>t.id===e)}';
   const bossAndStageData =
     'const dt=[{id:"unfair_contract_beast",name:"불공정 계약 괴수",icon:"🦖",image:ot,desc:"공정한 계약을 방해하는 중간 보스다.",stats:{maxHp:90,atk:10,def:5,maxAp:1,crit:0,speed:7},pattern:[{kind:"attack",weight:40},{kind:"heavyAttack",weight:25},{kind:"drainAp",weight:20},{kind:"defend",weight:15}],boss:!0,strategyHint:"덩치도 이빨도 크다. 큰 한 방이 올 것 같으니 미리 대비해 보자."},{id:"budget_blackhole",name:"예산 블랙홀",icon:"🕳️",image:rt,desc:"모든 예산을 빨아들이는 최종 보스다.",stats:{maxHp:130,atk:11,def:6,maxAp:1,crit:5,speed:9},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:30},{kind:"drainAp",weight:25},{kind:"defend",weight:10}],atkGrowthPerTurn:1,boss:!0,strategyHint:"모든 걸 빨아들이는 구멍이다. 시간이 갈수록 거세질 것 같은데…"},{id:"tender_phantom",name:"입찰 유령",icon:"👻",image:ot,desc:"마감 기한을 넘긴 입찰 서류를 조종하는 중간 보스다.",stats:{maxHp:105,atk:11,def:6,maxAp:1,crit:3,speed:8},pattern:[{kind:"attack",weight:35},{kind:"heavyAttack",weight:30},{kind:"drainAp",weight:20},{kind:"defend",weight:15}],boss:!0,strategyHint:"유령은 예상치 못한 방향에서 나타난다. 방어와 회복을 준비하자."},{id:"system_tyrant",name:"시스템 폭군",icon:"🖥️",image:rt,desc:"나라장터의 절차를 왜곡하는 최종 보스다.",stats:{maxHp:150,atk:13,def:7,maxAp:1,crit:6,speed:10},pattern:[{kind:"attack",weight:30},{kind:"heavyAttack",weight:35},{kind:"drainAp",weight:25},{kind:"defend",weight:10}],atkGrowthPerTurn:1,boss:!0,strategyHint:"시스템의 규칙을 무너뜨려야 한다. 공격력을 높이는 패턴에 주의하자."},{id:"quality_corruption_dragon",name:"품질 타락 용",icon:"🐉",image:ot,desc:"검증을 피한 불량 품질을 품은 중간 보스다.",stats:{maxHp:120,atk:12,def:7,maxAp:1,crit:4,speed:8},pattern:[{kind:"attack",weight:30},{kind:"heavyAttack",weight:35},{kind:"drainAp",weight:20},{kind:"defend",weight:15}],boss:!0,strategyHint:"강한 공격과 방어가 반복된다. 약점 노출 타이밍을 기다리자."},{id:"procurement_sovereign",name:"조달 절대왕",icon:"👑",image:rt,desc:"공정한 조달의 원칙을 시험하는 최종 보스다.",stats:{maxHp:175,atk:14,def:8,maxAp:1,crit:8,speed:11},pattern:[{kind:"attack",weight:25},{kind:"heavyAttack",weight:35},{kind:"drainAp",weight:25},{kind:"defend",weight:15}],atkGrowthPerTurn:1,boss:!0,strategyHint:"모든 임무의 마지막 상대다. 회복과 방어를 아끼지 말고 끝까지 버티자."}],oe=[{id:"contract_wasteland",name:"계약의 황무지",icon:"📜",theme:"공공조달 및 계약",eduDesc:"조달청은 국가기관·지방자치단체 등이 필요로 하는 물자와 시설공사 계약을 공정하고 투명하게 체결하도록 지원합니다. 공공조달 계약을 방해하는 적들을 물리치세요!",difficulty:1,enemyPool:["budget_eater","deadline_monster","defect_golem"],midBossId:"unfair_contract_beast",finalBossId:"budget_blackhole",battleScales:[1,1.1,1.2,1,1.3,1.4,1],unlocked:!0},{id:"g2b_labyrinth",name:"나라장터 미궁",icon:"🏪",theme:"나라장터(국가종합전자조달시스템)",eduDesc:"나라장터는 모든 공공조달 과정을 온라인으로 처리하는 국가종합전자조달시스템입니다.",difficulty:2,enemyPool:["budget_eater","deadline_monster","defect_golem"],midBossId:"tender_phantom",finalBossId:"system_tyrant",battleScales:[1.2,1.3,1.4,1.2,1.5,1.6,1.2],unlocked:!1},{id:"quality_lab",name:"품질 검증 연구소",icon:"🔬",theme:"조달물품 품질관리",eduDesc:"조달청은 공공기관에 공급되는 물품의 품질을 검사하고 관리하여 우수한 제품이 공급되도록 합니다.",difficulty:3,enemyPool:["budget_eater","deadline_monster","defect_golem"],midBossId:"quality_corruption_dragon",finalBossId:"procurement_sovereign",battleScales:[1.4,1.5,1.6,1.4,1.7,1.8,1.4],unlocked:!1}],re=["normal","normal","normal","midBoss","normal","normal","finalBoss"],P=re.length;';
 
@@ -38,7 +40,35 @@ function synchronizeHeroesProgression(html) {
     html = updated;
   }
 
-  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=1;", 'Ge="pps_roguelike_meta",V=2;', "Heroes metadata version");
+  if (!html.includes('id:"contract_loophole_imp"')) {
+    const updated = html.replace(
+      /lt=\[\{[\s\S]*?\}\];function ae\(e\)\{return\[\.\.\.lt,\.\.\.dt\]\.find\(t=>t\.id===e\)\}/,
+      enemyData,
+    );
+    if (updated === html) throw new Error("Could not replace Heroes enemy data");
+    html = updated;
+  }
+
+  html = replaceOnce(
+    html,
+    'enemyPool:["budget_eater","deadline_monster","defect_golem"],midBossId:"tender_phantom"',
+    'enemyPool:["bid_delay_wraith","e_document_bug","data_mismatch_specter"],midBossId:"tender_phantom"',
+    "Heroes stage 2 enemy pool",
+  );
+  html = replaceOnce(
+    html,
+    'enemyPool:["budget_eater","deadline_monster","defect_golem"],midBossId:"quality_corruption_dragon"',
+    'enemyPool:["counterfeit_sentinel","test_evasion_slime","inspection_breaker"],midBossId:"quality_corruption_dragon"',
+    "Heroes stage 3 enemy pool",
+  );
+  html = replaceOnce(
+    html,
+    'enemyPool:["budget_eater","deadline_monster","defect_golem"],midBossId:"unfair_contract_beast"',
+    'enemyPool:["contract_loophole_imp","quote_mimic","approval_bottleneck"],midBossId:"unfair_contract_beast"',
+    "Heroes stage 1 enemy pool",
+  );
+
+  html = replaceOnce(html, "Ge=\"pps_roguelike_meta\",V=2;", 'Ge="pps_roguelike_meta",V=3;', "Heroes metadata version");
   html = replaceOnce(
     html,
     "function me(){const e=je(be(Ge));return!e||e.version!==V?{version:V,totalRuns:0,clearedRuns:0}:e}",
