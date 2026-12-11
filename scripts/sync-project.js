@@ -69,8 +69,11 @@ function synchronizeHeroesProgression(html) {
   if (html.includes(",const enemyImages=")) {
     html = html.replace(",const enemyImages=", ",enemyImages=");
   }
+  if (html.includes(";lt=[")) {
+    html = html.replace(/,enemyImages=(\{[\s\S]*?\});lt=\[/, ",enemyImages=$1,lt=[");
+  }
   if (!html.includes(",enemyImages=")) {
-    html = html.replace("lt=[", `,enemyImages={${enemyImageEntries}};lt=[`);
+    html = html.replace("lt=[", `,enemyImages={${enemyImageEntries}},lt=[`);
   }
   for (const [id, variable] of [
     ["budget_eater", "budget_eater"],

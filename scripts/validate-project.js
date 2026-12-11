@@ -154,6 +154,11 @@ for (const enemyId of enemyIds) {
     `${enemyId} needs a unique image.`,
   );
 }
+assert.ok(
+  heroesSource.includes(",enemyImages=") &&
+    heroesSource.includes(",lt=["),
+  "Heroes images and enemy list must share one const declaration.",
+);
 assert.match(heroesSource, /function isStageUnlocked/);
 assert.equal(
   [...heroesSource.matchAll(/function isStageUnlocked\(e\)/g)].length,
